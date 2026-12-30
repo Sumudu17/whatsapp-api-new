@@ -63,6 +63,32 @@ export const createApp = (sessionMiddleware: RequestHandler) => {
 
   const frontendPath = path.resolve(process.cwd(), "frontend");
   
+  // Public registration page is disabled (page route and its static file)
+  app.use(["/register", "/register.html"], (_req, res) => {
+    res.status(404).type("html").send(`<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>404 - Page not found</title>
+<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+<style>
+body { margin: 0; min-height: 100vh; display: flex; align-items: center; justify-content: center; font-family: system-ui, sans-serif; background: #f5f7f9; color: #1f2933; text-align: center; }
+h1 { font-size: 96px; line-height: 1; margin: 0; color: #128c7e; }
+p { font-size: 18px; margin: 16px 0 24px; }
+a { display: inline-block; padding: 10px 20px; border-radius: 6px; background: #128c7e; color: #fff; text-decoration: none; }
+</style>
+</head>
+<body>
+<main>
+<h1>404</h1>
+<p>Page not found</p>
+<a href="/login">Go to login</a>
+</main>
+</body>
+</html>`);
+  });
+
   // Serve static files, but exclude index.html (it will be served via route)
   app.use(express.static(frontendPath, {
     index: false, // Don't serve index.html automatically
