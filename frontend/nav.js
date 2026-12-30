@@ -10,7 +10,6 @@
 
   const publicItems = [
     { href: "/login", label: "Sign in", key: "login" },
-    { href: "/register", label: "Register", key: "register" },
     { href: "/forgot-password", label: "Forgot password", key: "forgot-password" },
   ];
 
