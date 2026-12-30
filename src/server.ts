@@ -46,18 +46,22 @@ server.listen(port, async () => {
         "Auto-initializing WhatsApp clients for active users"
       );
 
+      const starts: Promise<unknown>[] = [];
       for (let i = 0; i < userIds.length; i++) {
         const userId = userIds[i];
+        // Do not wait for this client: one stuck session must not block the others.
+        starts.push(
+          initializeWhatsApp(userId, false, false).catch((err) => {
+            logger.warn({ err, userId }, "Auto-init failed for userId");
+          })
+        );
         // Stagger to reduce load spikes.
-        // eslint-disable-next-line no-await-in-loop
-        await initializeWhatsApp(userId, false, false).catch((err) => {
-          logger.warn({ err, userId }, "Auto-init failed for userId");
-        });
         // eslint-disable-next-line no-await-in-loop
         if (i < userIds.length - 1) {
           await new Promise((r) => setTimeout(r, autoInitStaggerMs));
         }
       }
+      await Promise.all(starts);
     } catch (err) {
       logger.warn({ err }, "Auto-init from DB failed");
     }
