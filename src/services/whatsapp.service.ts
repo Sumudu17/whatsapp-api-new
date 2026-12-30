@@ -96,9 +96,13 @@ export const getWhatsAppGroups = async (userId: number) => {
   // Read groups directly from the WhatsApp Web internal store instead of
   // client.getChats(): full chat serialization is fragile across WhatsApp Web
   // updates, while id/name/participant count are stable model properties.
+  // NOTE: as of the whatsapp-web.js vendored library update, the library no
+  // longer exposes a global `window.Store` (src/util/Injected/Store.js was
+  // removed upstream); chats now live behind `window.require('WAWebCollections').Chat`,
+  // the same accessor window.WWebJS.getChats() uses internally.
   const result = await client.pupPage.evaluate(() => {
     const w = window as any;
-    const chats = w.Store.Chat.getModelsArray();
+    const chats = w.require("WAWebCollections").Chat.getModelsArray();
     const groups = chats
       .filter((c: any) => c?.id?.server === "g.us")
       .map((c: any) => {
@@ -392,6 +396,7 @@ export const sendWhatsAppMessageByApiKey = async (params: {
       sendMediaAsDocument,
     });
   } catch (err) {
+    logger.error({ err, userId: params.userId, chatId }, "Failed to send WhatsApp media message");
     const message = err instanceof Error ? err.message : "Failed to send message";
     throw new ApiError(502, "Failed to send message", { message });
   }
